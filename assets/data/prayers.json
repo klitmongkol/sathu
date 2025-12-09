@@ -1,0 +1,35 @@
+[
+  {
+    "title": "บทสวดพระพุทธ",
+    "type": "prayer",
+    "audio": "audio/buddha_prayer.mp3",
+    "karaoke": [
+      {"char": "ส", "time": 0.0},
+      {"char": "ว", "time": 0.2},
+      {"char": "ั", "time": 0.4},
+      {"char": "ด", "time": 0.6}
+    ]
+  },
+  {
+    "title": "บทสวดพุทธชัยมงคลคาถา",
+    "type": "prayer",
+    "audio": "audio/chai_mongkol.mp3",
+    "karaoke": [
+      {"char": "นะ", "time": 0.0},
+      {"char": "โม", "time": 0.3},
+      {"char": "พุท", "time": 0.6}
+    ]
+  },
+  {
+    "title": "คาถาแผ่เมตตา",
+    "type": "mantra",
+    "audio": null,
+    "text": "ขอให้ข้าพเจ้ามีความสุขความเจริญ ขอให้สัตว์โลกทั้งหลายพ้นทุกข์พ้นภัย และขอให้ทุกสรรพสัตว์มีความสุขสวัสดี"
+  },
+  {
+    "title": "คาถาเงินล้าน",
+    "type": "mantra",
+    "audio": null,
+    "text": "สัม พุท โธ สัม พุท โธ สัม พุท โธ..."
+  }
+]
