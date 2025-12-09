@@ -1,0 +1,10 @@
+{
+    "title": "บทสวดพุทธชัยมงคลคาถา",
+    "type": "prayer",
+    "audio": "audio/chai_mongkol.mp3",
+    "karaoke": [
+        {"char": "นะ", "time": 0.0},
+        {"char": "โม", "time": 0.3},
+        {"char": "พุท", "time": 0.6}
+    ]
+}

@@ -12,12 +12,32 @@ class MantraListScreen extends StatelessWidget {
     return FutureBuilder<List<Prayer>>(
       future: PrayerService.loadOnlyMantras(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) {
+        // กำลังโหลด
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final mantras = snapshot.data!;
+        // กรณีเกิด Error
+        if (snapshot.hasError) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                'เกิดข้อผิดพลาด:\n${snapshot.error}',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          );
+        }
 
+        final mantras = snapshot.data ?? [];
+
+        // ไม่มีข้อมูล
+        if (mantras.isEmpty) {
+          return const Center(child: Text('ไม่มีข้อมูลคาถา'));
+        }
+
+        // แสดงรายการ
         return ListView.builder(
           itemCount: mantras.length,
           itemBuilder: (context, index) {

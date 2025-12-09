@@ -4,23 +4,45 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../models/prayer.dart';
-import '../models/prayer_type.dart';
 
 class PrayerService {
-  static Future<List<Prayer>> loadPrayers() async {
-    final String jsonString =
-        await rootBundle.loadString('assets/data/prayers.json');
-    final List<dynamic> jsonList = json.decode(jsonString);
-    return jsonList.map((e) => Prayer.fromJson(e)).toList();
-  }
+  static const List<String> mantraFiles = [
+    'assets/data/mantras/คาถาแผ่เมตตา.json',
+    'assets/data/mantras/คาถามหาลาภ.json',
+    'assets/data/mantras/คาถาเมตตามหานิยม.json',
+    'assets/data/mantras/คาถาชนะอุปสรรค.json',
+    'assets/data/mantras/คาถามงคลชีวิต.json',
+    'assets/data/mantras/คาถาแคล้วคลาดปลอดภัย.json',
+    'assets/data/mantras/คาถาเสริมสติปัญญา.json',
+    'assets/data/mantras/คาถาให้กำลังใจ.json',
+    'assets/data/mantras/คาถาเสริมโชคลาภ.json',
+    'assets/data/mantras/คาถาภาวนาก่อนนอน.json',
+    'assets/data/mantras/คาถาปลอดภัย.json',
+    'assets/data/mantras/คาถาจิตสงบ.json',
+  ];
 
-  static Future<List<Prayer>> loadOnlyPrayers() async {
-    final list = await loadPrayers();
-    return list.where((p) => p.type == PrayerType.prayer).toList();
+  static const List<String> prayerFiles = [
+    'assets/data/prayers/บทสวดพระพุทธ.json',
+    'assets/data/prayers/บทสวดพุทธชัยมงคลคาถา.json',
+  ];
+
+  static Future<List<Prayer>> _loadFromFiles(List<String> files) async {
+    final List<Prayer> result = [];
+
+    for (final path in files) {
+      final jsonString = await rootBundle.loadString(path);
+      final Map<String, dynamic> jsonMap = json.decode(jsonString);
+      result.add(Prayer.fromJson(jsonMap));
+    }
+
+    return result;
   }
 
   static Future<List<Prayer>> loadOnlyMantras() async {
-    final list = await loadPrayers();
-    return list.where((p) => p.type == PrayerType.mantra).toList();
+    return _loadFromFiles(mantraFiles);
+  }
+
+  static Future<List<Prayer>> loadOnlyPrayers() async {
+    return _loadFromFiles(prayerFiles);
   }
 }

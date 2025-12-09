@@ -1,93 +1,63 @@
-import 'package:audioplayers/audioplayers.dart';
+// lib/screens/prayer_detail_screen.dart
 import 'package:flutter/material.dart';
 
 import '../models/prayer.dart';
-import '../models/prayer_type.dart'; // <-- เพิ่มบรรทัดนี้
+import '../models/prayer_type.dart';
 
-class PrayerDetailScreen extends StatefulWidget {
+class PrayerDetailScreen extends StatelessWidget {
   final Prayer prayer;
 
-  const PrayerDetailScreen({super.key, required this.prayer});
-
-  @override
-  State<PrayerDetailScreen> createState() => _PrayerDetailScreenState();
-}
-
-class _PrayerDetailScreenState extends State<PrayerDetailScreen> {
-  final AudioPlayer _player = AudioPlayer();
-  int _activeIndex = -1;
-
-  @override
-  void initState() {
-    super.initState();
-    _playPrayer();
-  }
-
-  Future<void> _playPrayer() async {
-    if (widget.prayer.type != PrayerType.mantra) {
-      final audioPath = widget.prayer.audio;
-      if (audioPath != null) {
-        await _player.play(AssetSource(audioPath));
-        await _player.resume();
-      }
-
-      double prevTime = 0;
-      for (int i = 0; i < widget.prayer.karaoke.length; i++) {
-        final char = widget.prayer.karaoke[i];
-        final currentTime = char.time ?? 0;
-        final delay = currentTime - prevTime;
-        await Future.delayed(Duration(milliseconds: (delay * 1000).round()));
-        if (!mounted) return;
-        setState(() => _activeIndex = i);
-        prevTime = currentTime;
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _player.dispose();
-    super.dispose();
-  }
+  const PrayerDetailScreen({
+    super.key,
+    required this.prayer,
+  });
 
   @override
   Widget build(BuildContext context) {
-    if (widget.prayer.type == PrayerType.mantra) {
+    // 🧘‍♂️ กรณีเป็น "คาถา"
+    if (prayer.type == PrayerType.mantra) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.prayer.title)),
-        body: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
-            child: Text(
-              widget.prayer.text ?? '',
-              style: const TextStyle(fontSize: 24, height: 1.6),
-              textAlign: TextAlign.center,
-            ),
-          ),
+        appBar: AppBar(title: Text(prayer.title)),
+        body: ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: prayer.lines.isNotEmpty ? prayer.lines.length : 1,
+          itemBuilder: (context, index) {
+            if (prayer.lines.isNotEmpty) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  prayer.lines[index],
+                  style: const TextStyle(
+                    fontSize: 24,
+                    height: 1.6,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              );
+            } else {
+              return Center(
+                child: Text(
+                  prayer.text ?? '',
+                  style: const TextStyle(
+                    fontSize: 24,
+                    height: 1.6,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              );
+            }
+          },
         ),
       );
     }
 
-    final karaoke = widget.prayer.karaoke;
+    // 🙏 กรณีเป็น "บทสวด"
     return Scaffold(
-      appBar: AppBar(title: Text(widget.prayer.title)),
-      body: Center(
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          children: List.generate(karaoke.length, (index) {
-            final char = karaoke[index].char;
-            return AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 60),
-              style: TextStyle(
-                fontSize: 36,
-                fontWeight: FontWeight.bold,
-                color: index <= _activeIndex
-                    ? Colors.orange
-                    : Colors.grey.shade700,
-              ),
-              child: Text(char),
-            );
-          }),
+      appBar: AppBar(title: Text(prayer.title)),
+      body: const Center(
+        child: Text(
+          'โหมดบทสวดยังไม่เปิดใช้งาน',
+          style: TextStyle(fontSize: 20),
         ),
       ),
     );

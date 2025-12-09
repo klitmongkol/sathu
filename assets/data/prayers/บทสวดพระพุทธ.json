@@ -1,0 +1,11 @@
+{
+    "title": "บทสวดพระพุทธ",
+    "type": "prayer",
+    "audio": "audio/buddha_prayer.mp3",
+    "karaoke": [
+        {"char": "ส", "time": 0.0},
+        {"char": "ว", "time": 0.2},
+        {"char": "ั", "time": 0.4},
+        {"char": "ด", "time": 0.6}
+    ]
+}
