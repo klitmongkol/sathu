@@ -1,11 +1,30 @@
 {
-    "title": "บทสวดพระพุทธ",
-    "type": "prayer",
-    "audio": "audio/buddha_prayer.mp3",
-    "karaoke": [
-        {"char": "ส", "time": 0.0},
-        {"char": "ว", "time": 0.2},
-        {"char": "ั", "time": 0.4},
-        {"char": "ด", "time": 0.6}
-    ]
+  "title": "บทสวดพระพุทธ",
+  "type": "prayer",
+  "audio": "audio/buddha_prayer.mp3",
+  "karaoke": [
+    {"char": "นะ", "time": 0.0, "line": 1}, {"char": "โม ", "time": 0.5, "line": 1}, {"char": "ตัส", "time": 1.1, "line": 1}, {"char": "สะ ", "time": 1.6, "line": 1}, {"char": "ภะ", "time": 2.2, "line": 1}, {"char": "คะ", "time": 2.6, "line": 1}, {"char": "วะ", "time": 3.0, "line": 1}, {"char": "โต ", "time": 3.4, "line": 1}, {"char": "อะ", "time": 4.5, "line": 1}, {"char": "ระ", "time": 5.0, "line": 1}, {"char": "หะ", "time": 5.5, "line": 1}, {"char": "โต ", "time": 5.9, "line": 1}, {"char": "สัม", "time": 7.1, "line": 1}, {"char": "มา", "time": 7.6, "line": 1}, {"char": "สัม", "time": 8.3, "line": 1}, {"char": "พุท", "time": 8.8, "line": 1}, {"char": "ธัส", "time": 9.4, "line": 1}, {"char": "สะ", "time": 9.8, "line": 1},
+
+    {"char": "นะ", "time": 11.2, "line": 2}, {"char": "โม ", "time": 11.7, "line": 2}, {"char": "ตัส", "time": 12.3, "line": 2}, {"char": "สะ ", "time": 12.8, "line": 2}, {"char": "ภะ", "time": 13.4, "line": 2}, {"char": "คะ", "time": 13.8, "line": 2}, {"char": "วะ", "time": 14.2, "line": 2}, {"char": "โต ", "time": 14.6, "line": 2}, {"char": "อะ", "time": 15.7, "line": 2}, {"char": "ระ", "time": 16.2, "line": 2}, {"char": "หะ", "time": 16.7, "line": 2}, {"char": "โต ", "time": 17.1, "line": 2}, {"char": "สัม", "time": 18.3, "line": 2}, {"char": "มา", "time": 18.8, "line": 2}, {"char": "สัม", "time": 19.5, "line": 2}, {"char": "พุท", "time": 20.0, "line": 2}, {"char": "ธัส", "time": 20.6, "line": 2}, {"char": "สะ", "time": 21.0, "line": 2},
+
+    {"char": "นะ", "time": 22.4, "line": 3}, {"char": "โม ", "time": 22.9, "line": 3}, {"char": "ตัส", "time": 23.5, "line": 3}, {"char": "สะ ", "time": 24.0, "line": 3}, {"char": "ภะ", "time": 24.6, "line": 3}, {"char": "คะ", "time": 25.0, "line": 3}, {"char": "วะ", "time": 25.4, "line": 3}, {"char": "โต ", "time": 25.8, "line": 3}, {"char": "อะ", "time": 26.9, "line": 3}, {"char": "ระ", "time": 27.4, "line": 3}, {"char": "หะ", "time": 27.9, "line": 3}, {"char": "โต ", "time": 28.3, "line": 3}, {"char": "สัม", "time": 29.5, "line": 3}, {"char": "มา", "time": 30.0, "line": 3}, {"char": "สัม", "time": 30.7, "line": 3}, {"char": "พุท", "time": 31.2, "line": 3}, {"char": "ธัส", "time": 31.8, "line": 3}, {"char": "สะ", "time": 32.2, "line": 3},
+
+    {"char": "พุท", "time": 33.5, "line": 4}, {"char": "ธัง ", "time": 34.1, "line": 4}, {"char": "สะ", "time": 35.0, "line": 4}, {"char": "ระ", "time": 35.5, "line": 4}, {"char": "ณัง ", "time": 36.0, "line": 4}, {"char": "คัจ", "time": 36.8, "line": 4}, {"char": "ฉา", "time": 37.4, "line": 4}, {"char": "มิ", "time": 37.8, "line": 4},
+
+    {"char": "ธัม", "time": 39.3, "line": 5}, {"char": "มัง ", "time": 40.0, "line": 5}, {"char": "สะ", "time": 40.8, "line": 5}, {"char": "ระ", "time": 41.3, "line": 5}, {"char": "ณัง ", "time": 41.8, "line": 5}, {"char": "คัจ", "time": 42.5, "line": 5}, {"char": "ฉา", "time": 43.1, "line": 5}, {"char": "มิ", "time": 43.6, "line": 5},
+
+    {"char": "สัง", "time": 45.1, "line": 6}, {"char": "ฆัง ", "time": 45.8, "line": 6}, {"char": "สะ", "time": 46.7, "line": 6}, {"char": "ระ", "time": 47.2, "line": 6}, {"char": "ณัง ", "time": 47.7, "line": 6}, {"char": "คัจ", "time": 48.4, "line": 6}, {"char": "ฉา", "time": 49.1, "line": 6}, {"char": "มิ", "time": 49.6, "line": 6},
+
+    {"char": "ทุ", "time": 50.8, "line": 7}, {"char": "ติ", "time": 51.2, "line": 7}, {"char": "ยัม", "time": 51.6, "line": 7}, {"char": "ปิ ", "time": 52.0, "line": 7}, {"char": "พุท", "time": 52.8, "line": 7}, {"char": "ธัง ", "time": 53.4, "line": 7}, {"char": "สะ", "time": 54.3, "line": 7}, {"char": "ระ", "time": 54.8, "line": 7}, {"char": "ณัง ", "time": 55.3, "line": 7}, {"char": "คัจ", "time": 56.1, "line": 7}, {"char": "ฉา", "time": 56.7, "line": 7}, {"char": "มิ", "time": 57.1, "line": 7},
+
+    {"char": "ทุ", "time": 58.6, "line": 8}, {"char": "ติ", "time": 59.0, "line": 8}, {"char": "ยัม", "time": 59.4, "line": 8}, {"char": "ปิ ", "time": 59.8, "line": 8}, {"char": "ธัม", "time": 60.6, "line": 8}, {"char": "มัง ", "time": 61.2, "line": 8}, {"char": "สะ", "time": 62.1, "line": 8}, {"char": "ระ", "time": 62.6, "line": 8}, {"char": "ณัง ", "time": 63.1, "line": 8}, {"char": "คัจ", "time": 63.9, "line": 8}, {"char": "ฉา", "time": 64.5, "line": 8}, {"char": "มิ", "time": 64.9, "line": 8},
+
+    {"char": "ทุ", "time": 66.4, "line": 9}, {"char": "ติ", "time": 66.8, "line": 9}, {"char": "ยัม", "time": 67.2, "line": 9}, {"char": "ปิ ", "time": 67.6, "line": 9}, {"char": "สัง", "time": 68.4, "line": 9}, {"char": "ฆัง ", "time": 69.0, "line": 9}, {"char": "สะ", "time": 69.9, "line": 9}, {"char": "ระ", "time": 70.4, "line": 9}, {"char": "ณัง ", "time": 70.9, "line": 9}, {"char": "คัจ", "time": 71.7, "line": 9}, {"char": "ฉา", "time": 72.4, "line": 9}, {"char": "มิ", "time": 72.8, "line": 9},
+
+    {"char": "ตะ", "time": 74.1, "line": 10}, {"char": "ติ", "time": 74.5, "line": 10}, {"char": "ยัม", "time": 74.9, "line": 10}, {"char": "ปิ ", "time": 75.3, "line": 10}, {"char": "พุท", "time": 76.1, "line": 10}, {"char": "ธัง ", "time": 76.7, "line": 10}, {"char": "สะ", "time": 77.6, "line": 10}, {"char": "ระ", "time": 78.1, "line": 10}, {"char": "ณัง ", "time": 78.6, "line": 10}, {"char": "คัจ", "time": 79.4, "line": 10}, {"char": "ฉา", "time": 80.1, "line": 10}, {"char": "มิ", "time": 80.5, "line": 10},
+
+    {"char": "ตะ", "time": 81.9, "line": 11}, {"char": "ติ", "time": 82.3, "line": 11}, {"char": "ยัม", "time": 82.7, "line": 11}, {"char": "ปิ ", "time": 83.1, "line": 11}, {"char": "ธัม", "time": 83.9, "line": 11}, {"char": "มัง ", "time": 84.5, "line": 11}, {"char": "สะ", "time": 85.4, "line": 11}, {"char": "ระ", "time": 85.9, "line": 11}, {"char": "ณัง ", "time": 86.4, "line": 11}, {"char": "คัจ", "time": 87.2, "line": 11}, {"char": "ฉา", "time": 87.8, "line": 11}, {"char": "มิ", "time": 88.2, "line": 11},
+
+    {"char": "ตะ", "time": 89.7, "line": 12}, {"char": "ติ", "time": 90.1, "line": 12}, {"char": "ยัม", "time": 90.5, "line": 12}, {"char": "ปิ ", "time": 90.9, "line": 12}, {"char": "สัง", "time": 91.7, "line": 12}, {"char": "ฆัง ", "time": 92.3, "line": 12}, {"char": "สะ", "time": 93.2, "line": 12}, {"char": "ระ", "time": 93.7, "line": 12}, {"char": "ณัง ", "time": 94.2, "line": 12}, {"char": "คัจ", "time": 95.0, "line": 12}, {"char": "ฉา", "time": 95.7, "line": 12}, {"char": "มิ", "time": 96.1, "line": 12}
+  ]
 }

@@ -1,9 +1,9 @@
-// lib/services/prayer_service.dart
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
 import '../models/prayer.dart';
+import 'favorite_service.dart';
 
 class PrayerService {
   static const List<String> mantraFiles = [
@@ -23,26 +23,31 @@ class PrayerService {
 
   static const List<String> prayerFiles = [
     'assets/data/prayers/บทสวดพระพุทธ.json',
-    'assets/data/prayers/บทสวดพุทธชัยมงคลคาถา.json',
+    'assets/data/prayers/บทให้พร.json',
+    'assets/data/prayers/บทให้พร-ยัสมิง.json',
   ];
 
   static Future<List<Prayer>> _loadFromFiles(List<String> files) async {
     final List<Prayer> result = [];
-
-    for (final path in files) {
-      final jsonString = await rootBundle.loadString(path);
-      final Map<String, dynamic> jsonMap = json.decode(jsonString);
-      result.add(Prayer.fromJson(jsonMap));
+    for (var file in files) {
+      try {
+        final String response = await rootBundle.loadString(file);
+        final data = json.decode(response);
+        result.add(Prayer.fromJson(data));
+      } catch (e) {
+        print('Error loading $file: $e');
+      }
     }
-
     return result;
   }
 
-  static Future<List<Prayer>> loadOnlyMantras() async {
-    return _loadFromFiles(mantraFiles);
-  }
+  static Future<List<Prayer>> loadOnlyMantras() => _loadFromFiles(mantraFiles);
+  static Future<List<Prayer>> loadOnlyPrayers() => _loadFromFiles(prayerFiles);
 
-  static Future<List<Prayer>> loadOnlyPrayers() async {
-    return _loadFromFiles(prayerFiles);
+  // ฟังก์ชันใหม่สำหรับหน้าแรก
+  static Future<List<Prayer>> loadFavorites() async {
+    final favIds = await FavoriteService.getFavoriteIds();
+    final all = [...await loadOnlyMantras(), ...await loadOnlyPrayers()];
+    return all.where((p) => favIds.contains(p.id)).toList();
   }
 }
