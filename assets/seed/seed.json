@@ -1,0 +1,40 @@
+{
+    "generated_at": "2026-08-15T14:36:12+00:00",
+    "catalog_revision": 1,
+    "schema": 1,
+    "categories": [
+        {
+            "id": "katha",
+            "title": "คาถา",
+            "order": 40
+        }
+    ],
+    "items": [
+        {
+            "id": "test",
+            "kind": "chant",
+            "title": "ทดสอบ",
+            "subtitle": "ทดสอบ",
+            "category": "katha",
+            "order": 1,
+            "capabilities": [
+                "audio",
+                "karaoke",
+                "translation"
+            ],
+            "version": 1,
+            "schema": 1,
+            "data": {
+                "file": "data/test.v1.json",
+                "sha256": "da654bdab850ef19be9c85d25efe56b40d32cfbc0e85911d98a482101dbfb6d4",
+                "bytes": 6335
+            },
+            "audio": {
+                "file": "audio/b7af1b1dfea9e8cad13de35b0a38d7c9569cabcce3a7b9014c5c7416c7b3c968.m4a",
+                "sha256": "b7af1b1dfea9e8cad13de35b0a38d7c9569cabcce3a7b9014c5c7416c7b3c968",
+                "bytes": 349204,
+                "duration_ms": 83380
+            }
+        }
+    ]
+}

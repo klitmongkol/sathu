@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- จำเป็นสำหรับซิงก์แคตตาล็อกและดาวน์โหลดไฟล์เสียง -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- ใช้เช็คว่าต่อ WiFi อยู่หรือไม่ ก่อนโหลดไฟล์ก้อนใหญ่ -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:label="sathu"
         android:name="${applicationName}"
