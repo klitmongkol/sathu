@@ -1,0 +1,17 @@
+# ═══════════════════════════════════════════════════════════
+#  คัดลอกไฟล์นี้เป็น key.properties แล้วกรอกค่าจริง
+#  ไฟล์ key.properties จริงห้ามขึ้น git
+#
+#  สร้าง keystore ด้วยคำสั่ง (รันครั้งเดียวตลอดชีวิตแอป)
+#
+#    keytool -genkey -v -keystore D:\sathu-release.jks ^
+#      -keyalg RSA -keysize 2048 -validity 10000 -alias sathu
+#
+#  ★ สำรอง .jks ไว้อย่างน้อยสองที่ ★
+#  ทำหายแล้วอัปเดตแอปตัวเดิมไม่ได้ตลอดชีวิต ขอคืนจาก Google ไม่ได้
+# ═══════════════════════════════════════════════════════════
+
+storePassword=รหัสที่ตั้งตอนสร้าง keystore
+keyPassword=รหัสของ alias
+keyAlias=sathu
+storeFile=D:\\sathu-release.jks

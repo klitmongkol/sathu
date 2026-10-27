@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 (API 31) ขึ้นไป ระบบวาดหน้าเปิดเอง
+     กำหนดได้แค่สีพื้น ส่วนไอคอนตรงกลางระบบหยิบ ic_launcher มาเองและย่อ/ตัดวงกลมเสมอ -->
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_ink</item>
+        <!-- ไอคอนแบบเก่าจะถูกระบบแปะบนวงกลมสีขาว บังคับสีวงกลมให้กลืนกับพื้น -->
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_ink</item>
+    </style>
+</resources>

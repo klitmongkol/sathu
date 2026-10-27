@@ -43,3 +43,19 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# ── กุญแจเซ็นแอป — ห้ามขึ้น git เด็ดขาด ──
+# หลุดแล้วใครก็ปล่อยอัปเดตปลอมในชื่อแอปเราได้
+android/key.properties
+*.jks
+*.keystore
+
+# ── ไฟล์ทำงาน ไม่ต้องขึ้น git ──
+build_log.txt
+_to_delete/
+Claude outputs/
+nul*
+
+# ── ของหน้าร้านกับเอกสารคุยงาน เก็บไว้ในเครื่องพอ ──
+store/
+app-*.md

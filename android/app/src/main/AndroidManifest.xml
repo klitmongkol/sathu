@@ -1,8 +1,50 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- จำเป็นสำหรับซิงก์แคตตาล็อกและดาวน์โหลดไฟล์เสียง -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- ใช้เช็คว่าต่อ WiFi อยู่หรือไม่ ก่อนโหลดไฟล์ก้อนใหญ่ -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- ═══ เล่นเสียงต่อเมื่อสลับแอปหรือดับจอ ═══ -->
+    <!-- กันไม่ให้ระบบพักซีพียูระหว่างเล่น ไม่งั้นเสียงจะสะดุดตอนดับจอ -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- ประกาศตัวเป็นงานเบื้องหน้า ระบบจึงไม่ฆ่าทิ้งเมื่อออกจากแอป -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14 ขึ้นไปบังคับให้ระบุชนิดของงานด้วย ไม่ใช่แค่ประกาศว่าเป็นงานเบื้องหน้า -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Android 13 ขึ้นไปต้องขอสิทธิ์ก่อนแสดงแถบควบคุม
+         ใช้ร่วมกันทั้งแถบเล่นเสียงและแจ้งเตือนวันพระ -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- ═══ แจ้งเตือนวันพระ ═══ -->
+
+    <!-- ตั้งเตือนใหม่หลังผู้ใช้รีสตาร์ตเครื่อง
+         ★ ขาดอันนี้ = การเตือนที่ตั้งไว้หายหมดทุกครั้งที่เปิดเครื่องใหม่ ★
+         ซึ่งเป็นบั๊กที่ไม่มีใครสังเกตจนกว่าจะพลาดวันพระไปแล้ว -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- ═══ ปิดการสำรองข้อมูล ═══ -->
+    <!--
+         ★ ค่าเริ่มต้นของ Android คือ true ★
+
+         ถ้าไม่ประกาศ ระบบจะสำรอง shared_preferences และไฟล์ในพื้นที่ส่วนตัว
+         ขึ้นบัญชี Google Drive ของผู้ใช้ แล้วกู้กลับมาที่เครื่องใหม่
+
+         แปลว่า device_id.txt จะข้ามเครื่องตามไปด้วย ซึ่งขัดกับสิ่งที่
+         นโยบายความเป็นส่วนตัวบอกว่ารหัสนี้อยู่เฉพาะในเครื่อง
+
+         ปิดแล้วผู้ใช้ที่เปลี่ยนเครื่องจะเริ่มใหม่หมด — ค่าตั้งค่า
+         รายการที่เก็บไว้ และรหัสเครื่อง เนื้อหาโหลดใหม่ได้อยู่แล้ว
+
+         dataExtractionRules ปิดทางย้ายเครื่องต่อเครื่องบน Android 12 ขึ้นไป
+         ที่ allowBackup อย่างเดียวปิดไม่ครบ
+    -->
     <application
-        android:label="sathu"
+        android:label="สาธุ"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -30,6 +72,60 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- ═══ ตัวเล่นเสียงเบื้องหลัง ═══ -->
+        <!--
+             งานนี้ทำให้เสียงเล่นต่อได้แม้ผู้ใช้ออกจากแอปแล้ว
+             และเป็นตัวที่วาดแถบควบคุมบนหน้าจอล็อก
+
+             exported=true จำเป็น เพราะระบบเป็นฝ่ายเรียกงานนี้จากภายนอก
+             ไม่ใช่แอปเรียกเอง
+        -->
+        <service
+            android:name="com.ryanheise.audioservice.AudioService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="true"
+            tools:ignore="Instantiatable">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <!--
+             รับปุ่มสื่อจากภายนอก เช่นปุ่มบนหูฟัง ปุ่มบนพวงมาลัยรถ
+             หรือคำสั่งเสียงจากนาฬิกา
+        -->
+        <receiver
+            android:name="com.ryanheise.audioservice.MediaButtonReceiver"
+            android:exported="true"
+            tools:ignore="Instantiatable">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ═══ แจ้งเตือนวันพระ ═══ -->
+
+        <!--
+             ตั้งเตือนใหม่หลังเปิดเครื่องหรืออัปเดตแอป
+
+             ระบบล้างการตั้งเวลาทั้งหมดตอนรีสตาร์ต ถ้าไม่มีตัวนี้
+             ผู้ใช้ที่ปิดเครื่องคืนหนึ่งจะไม่ได้เตือนอีกเลยจนกว่าจะเปิดแอปเอง
+        -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ตัวรับตอนถึงเวลาเตือน -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
