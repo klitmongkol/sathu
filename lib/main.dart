@@ -14,7 +14,9 @@ import 'package:just_audio_background/just_audio_background.dart';
 
 import 'background.dart';
 import 'config.dart';
+import 'mine.dart';
 import 'models.dart';
+import 'notes.dart';
 import 'notify.dart';
 import 'prefs.dart';
 import 'screens/ask.dart';
@@ -23,6 +25,7 @@ import 'screens/home.dart';
 import 'screens/pages.dart';
 import 'screens/player.dart';
 import 'screens/routine.dart';
+import 'screens/scripture.dart';
 import 'screens/settings.dart';
 import 'screens/splash.dart';
 import 'screens/talk.dart';
@@ -71,6 +74,12 @@ class _SathuAppState extends State<SathuApp> with WidgetsBindingObserver {
   final prefs = Prefs();
   final notifier = Notifier();
 
+  /// ของที่ผู้ใช้สร้างเอง — อยู่ในเครื่องล้วน ไม่เกี่ยวกับ engine
+  final mine = MineStore();
+
+  /// โน้ตที่ผู้ใช้ปักไว้กับวันในปฏิทิน — อยู่ในเครื่องล้วนเหมือนกัน
+  final notes = NoteStore();
+
   bool _booted = false;
   bool _ready = false;
 
@@ -103,6 +112,24 @@ class _SathuAppState extends State<SathuApp> with WidgetsBindingObserver {
 
     notifier.init();
 
+    // ── คลังของผู้ใช้ ──
+    //
+    // อ่านจากดิสก์ไม่ได้ก็ไม่เป็นไร หน้าจะขึ้นเป็นคลังว่าง
+    // ★ ห้ามปล่อยให้ throw หลุด ★ มันจะพาแอปตายตั้งแต่เปิด
+    // ทั้งที่เรื่องนี้กระทบแค่หมวดเดียว
+    mine.init().catchError((Object e) {
+      debugPrint('อ่านคลังของฉันไม่สำเร็จ: \$e');
+    });
+
+    // ── โน้ตของผู้ใช้ ──
+    //
+    // ★ ต้องตั้งเตือนใหม่หลังอ่านเสร็จ ★
+    // ตอน _refreshAlarms รอบแรกทำงาน โน้ตยังอ่านไม่เสร็จ รายการจะว่าง
+    // ถ้าไม่เรียกซ้ำ โน้ตที่ปักไว้จะไม่ได้ตั้งเตือนจนกว่าผู้ใช้จะแก้อะไรสักอย่าง
+    notes.init().then((_) => _refreshAlarms()).catchError((Object e) {
+      debugPrint('อ่านโน้ตไม่สำเร็จ: \$e');
+    });
+
     // ── ซิงก์เมื่อกลับเข้าแอป ──
     //
     // เดิมซิงก์เฉพาะตอนเปิดแอปใหม่เท่านั้น
@@ -114,6 +141,9 @@ class _SathuAppState extends State<SathuApp> with WidgetsBindingObserver {
     // ผู้ใช้สลับสวิตช์ในหน้าตั้งค่าแล้วต้องมีผลทันที
     prefs.addListener(_syncWifiPref);
     prefs.addListener(_refreshAlarms);
+
+    // เพิ่ม แก้ หรือลบโน้ตแล้วต้องตั้งเตือนใหม่ทันที
+    notes.addListener(_refreshAlarms);
   }
 
   /// สวิตช์ WiFi เปลี่ยนแล้วลองเติมเนื้อหาต่อทันที
@@ -172,7 +202,9 @@ class _SathuAppState extends State<SathuApp> with WidgetsBindingObserver {
     // และทุกรอบมีเสี้ยววินาทีที่การเตือนวันพระถูกลบจนหมด
     final sig = '${engine.calendar?.revision}·${engine.calendar?.days.length}·'
         '${prefs.notifyUposatha}${prefs.notifyBuddhist}${prefs.notifyState}'
-        '${prefs.notifyChinese}${prefs.notifyChristian}${prefs.notifyMinute}';
+        '${prefs.notifyChinese}${prefs.notifyChristian}${prefs.notifyMinute}'
+        // โน้ตเปลี่ยนก็ต้องตั้งใหม่ — นับจำนวนกับเวลาแก้ล่าสุดก็พอ
+        '·${notes.total}·${_notesStamp()}';
     if (sig == _alarmSig) return;
     _alarmSig = sig;
 
@@ -186,7 +218,22 @@ class _SathuAppState extends State<SathuApp> with WidgetsBindingObserver {
         christianDays: prefs.notifyChristian,
         minuteOfDay: prefs.notifyMinute,
       ),
+      // ★ โน้ตส่งไปเสมอ ★ ไม่ขึ้นกับสวิตช์ห้าตัว
+      notes: notes.all,
     );
+  }
+
+  /// ลายเซ็นของโน้ตทั้งหมด — ใช้ดูว่ามีอะไรเปลี่ยนจริงไหม
+  ///
+  /// เวลาแก้ล่าสุดอย่างเดียวไม่พอ ผู้ใช้แก้ข้อความโน้ตโดยไม่เปลี่ยนจำนวน
+  /// และย้ายวันก็ไม่เปลี่ยนจำนวนเหมือนกัน
+  String _notesStamp() {
+    var v = 0;
+    for (final n in notes.all) {
+      v = (v * 31 + n.updatedAt.millisecondsSinceEpoch) & 0x3FFFFFFF;
+      v = (v * 31 + n.leadDays) & 0x3FFFFFFF;
+    }
+    return '$v';
   }
 
   @override
@@ -194,6 +241,7 @@ class _SathuAppState extends State<SathuApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     prefs.removeListener(_syncWifiPref);
     prefs.removeListener(_refreshAlarms);
+    notes.removeListener(_refreshAlarms);
     engine.removeListener(_refreshAlarms);
     engine.dispose();
     super.dispose();
@@ -236,7 +284,13 @@ class _SathuAppState extends State<SathuApp> with WidgetsBindingObserver {
       home: !_ready
           ? const Scaffold(body: SizedBox.shrink())
           : _booted
-              ? Shell(engine: engine, prefs: prefs, notifier: notifier)
+              ? Shell(
+                  engine: engine,
+                  prefs: prefs,
+                  notifier: notifier,
+                  mine: mine,
+                  notes: notes,
+                )
               : SplashScreen(
                   engine: engine,
                   prefs: prefs,
@@ -252,12 +306,16 @@ class Shell extends StatefulWidget {
   final SyncEngine engine;
   final Prefs prefs;
   final Notifier notifier;
+  final MineStore mine;
+  final NoteStore notes;
 
   const Shell({
     super.key,
     required this.engine,
     required this.prefs,
     required this.notifier,
+    required this.mine,
+    required this.notes,
   });
 
   @override
@@ -311,6 +369,8 @@ class _ShellState extends State<Shell> {
         return CalendarScreen(
           engine: widget.engine,
           prefs: widget.prefs,
+          notes: widget.notes,
+          notifier: widget.notifier,
           onOpenItem: _openById,
         );
       }
@@ -318,7 +378,11 @@ class _ShellState extends State<Shell> {
         return AskScreen(engine: widget.engine);
       }
       return CategoryScreen(
-          engine: widget.engine, tile: _openKind!, prefs: widget.prefs);
+        engine: widget.engine,
+        tile: _openKind!,
+        prefs: widget.prefs,
+        mine: widget.mine,
+      );
     }
     return switch (_tab) {
 
@@ -355,6 +419,9 @@ class _ShellState extends State<Shell> {
             'talk' => TalkScreen(
                 engine: widget.engine, item: item, prefs: widget.prefs),
             'meditation' => VipassanaScreen(
+                engine: widget.engine, item: item, prefs: widget.prefs),
+            // คาถาคือตัวหนังสือล้วน — ดูคอมเมนต์ใน pages.dart
+            'mantra' => ScriptureScreen(
                 engine: widget.engine, item: item, prefs: widget.prefs),
             _ => PlayerScreen(
                 engine: widget.engine, item: item, prefs: widget.prefs),

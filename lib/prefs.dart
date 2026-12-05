@@ -69,6 +69,7 @@ class Prefs extends ChangeNotifier {
   static const _kNotifyMin = 'notify_minute';
   static const _kWifi = 'wifi_only';
   static const _kTouched = 'bg_touched';
+  static const _kMantraTab = 'mantra_tab';
 
   // ── ค่าเริ่มต้นที่ตกลงกันไว้ ──
   SceneKind scene = SceneKind.temple;
@@ -111,6 +112,15 @@ class Prefs extends ChangeNotifier {
   /// ผู้ใช้เคยแตะการตั้งค่าฉากหลังหรือยัง — ถ้าเคย เซิร์ฟจะไม่ทับ
   bool bgTouched = false;
 
+  /// ── แท็บล่าสุดในหมวดคลังบทสวด ──
+  ///
+  /// 0 = บทจากแอป · 1 = บทที่ผู้ใช้เขียนเอง
+  ///
+  /// ★ ค่าตั้งต้นต้องเป็น 0 ★
+  /// คนเปิดแอปครั้งแรกยังไม่มีบทของตัวเองสักบท
+  /// เปิดมาเจอแท็บว่างจะคิดว่าแอปไม่มีเนื้อหา
+  int mantraTab = 0;
+
   SharedPreferences? _sp;
 
   /// อ่าน enum จากตัวเลขที่บันทึกไว้ แบบไม่มีทางเกินขอบ
@@ -133,6 +143,7 @@ class Prefs extends ChangeNotifier {
     autoSeason = sp.getBool(_kAuto) ?? true;
     wifiOnly = sp.getBool(_kWifi) ?? true;
     bgTouched = sp.getBool(_kTouched) ?? false;
+    mantraTab = sp.getInt(_kMantraTab) ?? 0;
 
     // ตั้งต้นปิดทั้งหมด — ผู้ใช้ต้องเปิดเอง
     // การเปิดให้เองแล้วส่งแจ้งเตือนโดยไม่ได้ขอ ทำให้คนถอนแอป
@@ -165,6 +176,7 @@ class Prefs extends ChangeNotifier {
     await sp.setInt(_kNotifyMin, notifyMinute);
     await sp.setStringList(_kSaved, saved);
     await sp.setBool(_kTouched, bgTouched);
+    await sp.setInt(_kMantraTab, mantraTab);
   }
 
   void setScene(SceneKind v) {
@@ -256,6 +268,17 @@ class Prefs extends ChangeNotifier {
 
   void toggleWifi() {
     wifiOnly = !wifiOnly;
+    _save();
+    notifyListeners();
+  }
+
+  /// จำแท็บที่ผู้ใช้กดค้างไว้ในหมวดคลังบทสวด
+  ///
+  /// เรียกทุกครั้งที่สลับแท็บ ไม่ต้องรอให้ออกจากหน้า
+  /// ผู้ใช้ที่ปิดแอปทันทีหลังสลับจะได้ยังจำได้
+  void setMantraTab(int i) {
+    if (mantraTab == i) return;
+    mantraTab = i;
     _save();
     notifyListeners();
   }

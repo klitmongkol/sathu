@@ -16,6 +16,7 @@ import '../prefs.dart';
 import '../sync.dart';
 import '../theme.dart';
 import 'player.dart';
+import 'scripture.dart';
 
 class KindTile {
   final String kind;
@@ -65,6 +66,7 @@ const kCalendarKind = '_calendar';
 /// เจ้าของกดปิดได้ทุกเมื่อจากหลังบ้าน มีผลทันทีไม่ต้องออกแอปใหม่
 /// เช่นตอนงบหมดหรือเจอปัญหาแล้วอยากปิดชั่วคราว
 const kAskKind = '_ask';
+
 
 const kindTiles = [
   KindTile('chant', '☸', 'บทสวดมนต์', 'มีคาราโอเกะ'),
@@ -248,7 +250,9 @@ class HomeScreen extends StatelessWidget {
     return GestureDetector(
       onTap: () async {
         await Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => PlayerScreen(engine: engine, item: item, prefs: prefs),
+          builder: (_) => item.kind == 'mantra'
+              ? ScriptureScreen(engine: engine, item: item, prefs: prefs)
+              : PlayerScreen(engine: engine, item: item, prefs: prefs),
         ));
         // กลับมาแล้วอัปเดตการ์ดให้ตรงกับตำแหน่งใหม่
         engine.refreshLastPlayed();

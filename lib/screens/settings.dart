@@ -32,76 +32,6 @@ class SettingsScreen extends StatelessWidget {
     required this.onOpenDownloads,
   });
 
-  /// เปิดสวิตช์แจ้งเตือน — ขอสิทธิ์ก่อนถ้ายังไม่เคยเปิดเลย
-  ///
-  /// ★ ปฏิเสธสิทธิ์แล้วสวิตช์ต้องไม่ติด ★
-  ///
-  /// การแสดงว่าเปิดอยู่ทั้งที่ระบบไม่ยอมส่ง ทำให้ผู้ใช้รอเตือนที่ไม่มีวันมา
-  /// แล้วคิดว่าแอปพัง
-  Future<void> _toggleNotify(
-    BuildContext context, {
-    bool? uposatha,
-    bool? buddhist,
-    bool? state,
-    bool? chinese,
-    bool? christian,
-  }) async {
-    final turningOn = (uposatha ?? false) ||
-        (buddhist ?? false) ||
-        (state ?? false) ||
-        (chinese ?? false) ||
-        (christian ?? false);
-
-    if (turningOn && !prefs.anyNotifyOn) {
-      final ok = await notifier.requestPermission();
-      if (!ok) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('ต้องอนุญาตแจ้งเตือนในหน้าตั้งค่าของเครื่องก่อน',
-                  style: TextStyle(fontSize: 12.5, color: T.ivory)),
-              backgroundColor: T.shrine,
-            ),
-          );
-        }
-        return;
-      }
-    }
-
-    prefs.setNotify(
-      uposatha: uposatha,
-      buddhist: buddhist,
-      state: state,
-      chinese: chinese,
-      christian: christian,
-    );
-  }
-
-  /// เลือกเวลาเตือน
-  Future<void> _pickTime(BuildContext context) async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(
-        hour: prefs.notifyMinute ~/ 60,
-        minute: prefs.notifyMinute % 60,
-      ),
-      builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: T.gold,
-            surface: T.panel,
-            onPrimary: Color(0xFF241A08),
-          ),
-        ),
-        child: child!,
-      ),
-    );
-
-    if (picked != null) {
-      prefs.setNotify(minute: picked.hour * 60 + picked.minute);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -120,45 +50,6 @@ class SettingsScreen extends StatelessWidget {
                 builder: (_) => BackgroundSettingsScreen(prefs: prefs),
               )),
             ),
-
-            // ── แจ้งเตือน ──
-            //
-            // แยกสามสวิตช์เพราะคนละความสนใจ
-            // บางคนอยากรู้แค่วันพระ ไม่อยากถูกเตือนเรื่องวันหยุดราชการ
-            const SectionLabel('แจ้งเตือน'),
-            _toggle(
-              'วันพระ',
-              prefs.notifyUposatha,
-              () => _toggleNotify(context, uposatha: !prefs.notifyUposatha),
-            ),
-            _toggle(
-              'วันสำคัญทางพุทธ',
-              prefs.notifyBuddhist,
-              () => _toggleNotify(context, buddhist: !prefs.notifyBuddhist),
-            ),
-            _toggle(
-              'วันหยุดราชการ',
-              prefs.notifyState,
-              () => _toggleNotify(context, state: !prefs.notifyState),
-            ),
-            _toggle(
-              'วันไหว้จีน',
-              prefs.notifyChinese,
-              () => _toggleNotify(context, chinese: !prefs.notifyChinese),
-            ),
-            _toggle(
-              'วันคริสต์มาส',
-              prefs.notifyChristian,
-              () => _toggleNotify(context, christian: !prefs.notifyChristian),
-            ),
-            if (prefs.anyNotifyOn)
-              _nav(
-                'เวลาเตือน',
-                _timeText(prefs.notifyMinute),
-                () => _pickTime(context),
-              ),
-            const _Hint('เตือนจากปฏิทินที่เก็บไว้ในเครื่อง ไม่ต้องใช้เน็ต\n'
-                'เทศกาลที่ยาวหลายวัน เช่นกินเจ จะเตือนเฉพาะวันแรก'),
 
             const SectionLabel('เนื้อหา'),
             _toggle('โหลดเฉพาะตอนต่อ WiFi', prefs.wifiOnly, prefs.toggleWifi),
@@ -254,12 +145,6 @@ class SettingsScreen extends StatelessWidget {
   }
 
   /// เวลาแบบ ๐๗:๐๐
-  String _timeText(int minuteOfDay) {
-    final h = (minuteOfDay ~/ 60).toString().padLeft(2, '0');
-    final m = (minuteOfDay % 60).toString().padLeft(2, '0');
-    return '$h:$m น.';
-  }
-
   Widget _row(Widget child) => Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: const BoxDecoration(

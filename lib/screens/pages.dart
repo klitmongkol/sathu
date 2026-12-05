@@ -7,13 +7,16 @@
 
 import 'package:flutter/material.dart';
 
+import '../mine.dart';
 import '../models.dart';
 import '../prefs.dart';
 import '../save_button.dart';
 import '../sync.dart';
 import '../theme.dart';
 import 'home.dart';
+import 'mine_chants.dart';
 import 'player.dart';
+import 'scripture.dart';
 import 'routine.dart';
 import 'talk.dart';
 import 'vipassana.dart';
@@ -122,11 +125,15 @@ class CategoryScreen extends StatelessWidget {
   final SyncEngine engine;
   final KindTile tile;
 
+  /// คลังของผู้ใช้ — ใช้เฉพาะหมวดคลังบทสวดที่มีแท็บย่อย
+  final MineStore mine;
+
   const CategoryScreen({
     super.key,
     required this.engine,
     required this.tile,
     required this.prefs,
+    required this.mine,
   });
 
   /// พร้อมใช้ = เปิดหน้าสวด · ยังไม่มี = ดันขึ้นหัวคิวโหลด
@@ -139,6 +146,10 @@ class CategoryScreen extends StatelessWidget {
         'talk' => TalkScreen(engine: engine, item: item, prefs: prefs),
         'meditation' =>
           VipassanaScreen(engine: engine, item: item, prefs: prefs),
+        // คาถาคือตัวหนังสือล้วน ไม่มีเสียง ไม่มีคาราโอเกะ
+        // ส่งเข้า PlayerScreen จะได้หน้าว่างกับคำว่า "บทนี้ยังไม่มีคาราโอเกะ"
+        'mantra' =>
+          ScriptureScreen(engine: engine, item: item, prefs: prefs),
         _ => PlayerScreen(engine: engine, item: item, prefs: prefs),
       },
     ));
@@ -148,6 +159,25 @@ class CategoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // ── หมวดคลังบทสวดและคาถามีแท็บย่อย ──
+    //
+    // ฝั่งแอปคือของเดิมทุกบรรทัด ฝั่งของฉันคือบทที่ผู้ใช้เขียนเอง
+    // ★ สองฝั่งไม่ยุ่งกันเลย ★ คนละที่เก็บ คนละหมวด คนละโค้ด
+    //
+    // หมวดอื่นไม่มีแท็บ เพราะไม่มีของฝั่งผู้ใช้ให้แสดง
+    if (tile.kind == 'mantra') {
+      return MantraTabs(
+        engine: engine,
+        prefs: prefs,
+        mine: mine,
+        appSide: _appSide,
+      );
+    }
+    return _appSide(context);
+  }
+
+  /// ฝั่งแอป — เนื้อหาจากเซิร์ฟ ไม่เปลี่ยนจากเดิมสักบรรทัด
+  Widget _appSide(BuildContext context) {
     return ListenableBuilder(
       listenable: engine,
       builder: (context, _) {
@@ -474,6 +504,10 @@ class _SubCategoryScreen extends StatelessWidget {
         'talk' => TalkScreen(engine: engine, item: item, prefs: prefs),
         'meditation' =>
           VipassanaScreen(engine: engine, item: item, prefs: prefs),
+        // คาถาคือตัวหนังสือล้วน ไม่มีเสียง ไม่มีคาราโอเกะ
+        // ส่งเข้า PlayerScreen จะได้หน้าว่างกับคำว่า "บทนี้ยังไม่มีคาราโอเกะ"
+        'mantra' =>
+          ScriptureScreen(engine: engine, item: item, prefs: prefs),
         _ => PlayerScreen(engine: engine, item: item, prefs: prefs),
       },
     ));
@@ -812,6 +846,10 @@ class SavedScreen extends StatelessWidget {
         'talk' => TalkScreen(engine: engine, item: item, prefs: prefs),
         'meditation' =>
           VipassanaScreen(engine: engine, item: item, prefs: prefs),
+        // คาถาคือตัวหนังสือล้วน ไม่มีเสียง ไม่มีคาราโอเกะ
+        // ส่งเข้า PlayerScreen จะได้หน้าว่างกับคำว่า "บทนี้ยังไม่มีคาราโอเกะ"
+        'mantra' =>
+          ScriptureScreen(engine: engine, item: item, prefs: prefs),
         _ => PlayerScreen(engine: engine, item: item, prefs: prefs),
       },
     ));

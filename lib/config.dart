@@ -41,5 +41,5 @@ class Config {
   ///
   /// เลขนี้ไม่เกี่ยวกับเวอร์ชันแอปที่ส่งขึ้น Play
   /// เป็นแค่เครื่องหมายให้สองฝ่ายอ้างอิงตรงกันระหว่างพัฒนา
-  static const String buildTag = 'b-1002-01';
+  static const String buildTag = 'b-1206-13';
 }
