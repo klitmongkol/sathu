@@ -6,26 +6,52 @@
 //    · พื้นหลังคือวิหารมืด มีแสงอุ่นตกจากมุมบน
 //    · ทองเป็นไล่เฉดโลหะ ไม่ใช่สีแบน
 //    · ตัวอักษรเนื้อหาเป็นสีงาช้าง ทองสงวนไว้ให้สิ่งที่ต้องมอง
+//
+//  ═══ ยกความสว่างทั้งชุด · ๖ ธ.ค. ๒๕๖๙ ═══
+//
+//  ★ เหตุผลคือคนอ่าน ไม่ใช่รสนิยม ★
+//
+//  ผู้ใช้หลักของแอปนี้อายุมาก ชุดสีเดิมมืดเกินกว่าจะอ่านออกบนจอมือถือ
+//  โดยเฉพาะ ash ซึ่งเป็นคำอธิบายใต้หัวข้อทั่วทั้งแอป ๗๒ ที่
+//  สีเดิม #7D6B50 บนพื้น #0D0906 ต่างกันน้อยเกินไป
+//
+//  ★ ไม่แตะสามอย่าง ★
+//
+//  chantSung กับเงาเรืองของมัน — เจ้าของเลือกเองจากการลองเทียบบนพื้นหลังสามแบบ
+//  giltGradient — ปลายเข้มของมันย้ายไปอยู่ giltShadow แล้ว เฉดโลหะจึงเหมือนเดิม
+//  ขนาดตัวอักษร — ไฟล์นี้ไม่ได้คุม แต่ละหน้าเขียนฝังไว้เอง
+//
+//  หมวดปฏิทินมีชุดสีของตัวเองอยู่ใน lib/screens/calendar.dart (คลาส _C)
+//  ซึ่งทำไว้ก่อนหน้านี้ ค่าของมันใกล้เคียงกับชุดนี้แล้ว แต่ยังแยกกันอยู่
 // ═══════════════════════════════════════════════════════════════
 
 import 'package:flutter/material.dart';
 
 class T {
   // วิหาร
-  static const voidBg = Color(0xFF0D0906);
-  static const shrine = Color(0xFF14100B);
-  static const panel = Color(0xFF1C1710);
+  static const voidBg = Color(0xFF18120C);   // เดิม 0xFF0D0906
+  static const shrine = Color(0xFF241A10);   // เดิม 0xFF14100B
+  static const panel = Color(0xFF2A2219);    // เดิม 0xFF1C1710
 
   // ทอง
-  static const goldDeep = Color(0xFF6B4F1C);
+  static const goldDeep = Color(0xFFB9995E); // เดิม 0xFF6B4F1C
   static const goldMid = Color(0xFFB8862F);
   static const goldLit = Color(0xFFF3DC94);
   static const gold = Color(0xFFDCAE4E);
-  static const goldDim = Color(0xFF8A6F3E);
+  static const goldDim = Color(0xFFD2B37A);  // เดิม 0xFF8A6F3E
 
-  static const ivory = Color(0xFFECE2CF);
-  static const ash = Color(0xFF7D6B50);
-  static const jade = Color(0xFF6D9C7E);
+  /// ปลายเข้มของเฉดทองโลหะ
+  ///
+  /// ★ แยกออกมาจาก goldDeep โดยเจตนา ★
+  ///
+  /// giltGradient เคยใช้ goldDeep เป็นปลายเข้มทั้งสองข้าง
+  /// พอยก goldDeep ให้สว่างขึ้นเพื่อให้ข้อความตัวอย่างอ่านออก
+  /// เฉดโลหะจะแบนทันทีเพราะไม่มีเงาเหลือ จึงเก็บค่าเดิมไว้ที่นี่
+  static const giltShadow = Color(0xFF6B4F1C);
+
+  static const ivory = Color(0xFFF7EFDE);    // เดิม 0xFFECE2CF
+  static const ash = Color(0xFFE7D2A8);      // เดิม 0xFF7D6B50
+  static const jade = Color(0xFF8FBBA0);     // เดิม 0xFF6D9C7E
 
   /// ── สีคาราโอเกะ ──
   ///
@@ -49,8 +75,8 @@ class T {
   static const chantGlowSoft = Color(0x541476FF);
   static const ember = Color(0xFFC2643F);
 
-  static const hair = Color(0x29DCAE4E);      // เส้นขอบบาง
-  static const hairLit = Color(0x6BDCAE4E);
+  static const hair = Color(0x4DDCAE4E);      // เส้นขอบบาง — เดิม 0x29
+  static const hairLit = Color(0x99DCAE4E);   // เดิม 0x6B
 
   static const serif = 'serif';
 
@@ -58,7 +84,7 @@ class T {
   static const giltGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [goldDeep, goldMid, goldLit, gold, goldDeep],
+    colors: [giltShadow, goldMid, goldLit, gold, giltShadow],
     stops: [0.0, 0.26, 0.47, 0.63, 1.0],
   );
 

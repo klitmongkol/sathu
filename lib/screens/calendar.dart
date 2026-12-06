@@ -41,6 +41,8 @@
 //  ต่างกันแค่ชื่อ ซึ่งเจ้าของแก้ฝั่งเซิร์ฟได้ตลอด ใช้ major กับ uposatha เท่านั้น
 // ═══════════════════════════════════════════════════════════════
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../calendar.dart';
@@ -102,6 +104,22 @@ class _C {
 
   /// ขอบดวงจันทร์
   static const moonEdge = Color(0xFF8A6F3E);
+
+  /// เส้นในตารางรายเดือน
+  ///
+  /// ★ ต้องเห็นชัด ★
+  /// เริ่มไว้ที่ 0x38 (๒๒%) แล้วจางเกินไป ยกเป็น 0x8C (๕๕%)
+  /// จุดประสงค์ของเส้นคือให้ไล่สายตาตามแถวและคอลัมน์ได้ ถ้าต้องเพ่งหาก็ไม่มีประโยชน์
+  static const gridLine = Color(0x8CDCAE4E);
+
+  /// เส้นคั่นหัวตารางกับคำอธิบาย — เข้มกว่าเส้นในตาราง
+  static const gridEdge = Color(0xD9DCAE4E);
+
+  /// ส้มของโน้ตและโคมจีน
+  static const ember2 = Color(0xFFDC8560);
+
+  /// ฟ้าของวันคริสต์มาส
+  static const frost = Color(0xFF9FB8DC);
 
   /// พื้นหลังของหน้าที่ push เข้ามาในหมวดนี้
   ///
@@ -231,6 +249,149 @@ class _MoonPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _MoonPainter old) =>
       old.waxing != waxing || old.day != day;
+}
+
+// ══════════════════════════════════════════════════════════
+//  ไอคอนบอกชนิดวันในตารางรายเดือน
+//
+//  ═══ ทำไมต้องเป็นรูป ไม่ใช่จุดสี ═══
+//
+//  ของเดิมเป็นจุดสีล้วน ทอง เขียว ส้ม ฟ้า — ไม่มีใครรู้ว่าสีไหนแปลว่าอะไร
+//  ต้องจำเอาเอง ซึ่งไม่มีใครจำ
+//
+//  ★ ธง ดาว หมุด ใช้ของ Material ★ ไม่ต้องวาด
+//  ★ ธรรมจักรกับโคมจีนไม่มีใน Material ★ จึงวาดเองสองตัวนี้
+//  ★ ดวงจันทร์ใช้ MoonPhase ที่มีอยู่แล้ว ★ บอกข้างขึ้นข้างแรมไปในตัว
+// ══════════════════════════════════════════════════════════
+
+/// ธรรมจักร — วันสำคัญทางพุทธ
+///
+/// ★ เลือกตัวนี้แทนเงาพระพุทธรูป ★
+///
+/// ที่ขนาด ๑๒ px องค์พระย่อเหลือแค่ก้อนทึบ ดูไม่ออกว่าเป็นอะไร
+/// ส่วนธรรมจักรยังเห็นซี่ล้อ และเป็นสัญลักษณ์ที่ปฏิทินวันพระตามร้านสังฆภัณฑ์ใช้กัน
+///
+/// เปลี่ยนเป็นดอกบัวหรืออย่างอื่นได้โดยแก้ที่คลาสนี้คลาสเดียว
+class DharmaWheel extends StatelessWidget {
+  final double size;
+  final Color color;
+
+  const DharmaWheel({super.key, this.size = 12, this.color = _C.head});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(painter: _WheelPainter(color)),
+      );
+}
+
+class _WheelPainter extends CustomPainter {
+  final Color color;
+  _WheelPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.width / 2 - 1;
+    if (r <= 0) return;
+    final c = Offset(size.width / 2, size.height / 2);
+
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (size.width * 0.1).clamp(1.0, 2.0)
+      ..color = color;
+    canvas.drawCircle(c, r, ring);
+
+    // ซี่ล้อแปดซี่ — อริยมรรคมีองค์แปด
+    final spoke = Paint()
+      ..strokeWidth = (size.width * 0.055).clamp(0.7, 1.4)
+      ..color = color;
+    for (var i = 0; i < 8; i++) {
+      final a = math.pi * i / 4;
+      canvas.drawLine(
+        c + Offset(math.cos(a), math.sin(a)) * (r * 0.22),
+        c + Offset(math.cos(a), math.sin(a)) * (r * 0.86),
+        spoke,
+      );
+    }
+
+    canvas.drawCircle(c, r * 0.22, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _WheelPainter old) => old.color != color;
+}
+
+/// โคมจีน — วันไหว้จีน
+///
+/// Material ไม่มีโคมจีน ตัวที่ใกล้ที่สุดคือ Icons.light ซึ่งเป็นหลอดไฟ ไม่เหมือน
+class ChineseLantern extends StatelessWidget {
+  final double size;
+  final Color color;
+
+  const ChineseLantern({super.key, this.size = 12, this.color = _C.ember2});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(painter: _LanternPainter(color)),
+      );
+}
+
+class _LanternPainter extends CustomPainter {
+  final Color color;
+  _LanternPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.width / 2 - 1;
+    if (r <= 0) return;
+    final c = Offset(size.width / 2, size.height / 2);
+    final p = Paint()..color = color;
+    final line = Paint()
+      ..strokeWidth = (size.width * 0.09).clamp(0.8, 1.6)
+      ..color = color;
+
+    // คานบน
+    canvas.drawLine(c + Offset(-r * 0.42, -r * 0.82),
+        c + Offset(r * 0.42, -r * 0.82), line);
+    // ตัวโคม
+    canvas.drawOval(
+      Rect.fromCenter(
+          center: c + Offset(0, r * 0.02),
+          width: r * 1.44,
+          height: r * 1.56),
+      p,
+    );
+    // พู่ห้อย
+    canvas.drawLine(c + Offset(0, r * 0.8), c + Offset(0, r), line);
+  }
+
+  @override
+  bool shouldRepaint(covariant _LanternPainter old) => old.color != color;
+}
+
+/// ไอคอนบอกชนิดของวันหนึ่งวัน เรียงตามลำดับความสำคัญ
+///
+/// ★ ช่องในตารางใส่ได้สองรูป ★
+/// กว้างราว ๔๕ px สองรูป ๆ ละ ๑๒ บวกช่องไฟ พอดี สามรูปเริ่มเบียด
+List<Widget> dayIcons(CalendarDay day) {
+  final out = <Widget>[];
+  if (day.uposatha) out.add(MoonPhase(lunar: day.lunar, size: 13));
+  if (day.major) out.add(const DharmaWheel(size: 12));
+  for (final e in day.events) {
+    if (out.length >= 2) break;
+    switch (e.group) {
+      case 'state':
+        out.add(const Icon(Icons.flag, size: 12, color: _C.jadeLit));
+      case 'chinese':
+        out.add(const ChineseLantern(size: 12));
+      case 'christian':
+        out.add(const Icon(Icons.star, size: 12, color: _C.frost));
+    }
+  }
+  return out.take(2).toList();
 }
 
 // ══════════════════════════════════════════════════════════
@@ -955,6 +1116,22 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     // ★ ตารางนั่งบนแผ่นสว่าง ★
     // ของเดิมช่องทั้งเจ็ดลอยอยู่บนพื้นเกือบดำ เส้นขอบวันนี้แทบไม่เห็น
+    //
+    // ★ เส้นเต็มตาราง ★
+    // ของเดิมไม่มีเส้นเลย มีแต่ช่องไฟ ไล่สายตาตามแถวหรือตามคอลัมน์ไม่ได้
+    // ทุกช่องจึงมีขอบขวากับขอบล่าง ขอบซ้ายบนมาจากกรอบใหญ่
+    // ★ ช่องว่างหัวท้ายเดือนต้องมีขอบด้วย ★ ไม่งั้นตารางจะแหว่ง
+    final cells = <Widget>[];
+    for (var i = 0; i < lead; i++) {
+      cells.add(const _EmptyCell());
+    }
+    for (final d in days) {
+      cells.add(_cell(cal, d, isToday: d.date == today));
+    }
+    while (cells.length % 7 != 0) {
+      cells.add(const _EmptyCell());
+    }
+
     return Container(
       margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
       padding: const EdgeInsets.fromLTRB(7, 8, 7, 9),
@@ -965,61 +1142,115 @@ class _CalendarScreenState extends State<CalendarScreen> {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              for (final n in const ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'])
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(n,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontSize: 12.5, color: _C.hdrLabel)),
-                  ),
-                ),
-            ],
-          ),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              mainAxisSpacing: 3,
-              crossAxisSpacing: 3,
-              childAspectRatio: 0.74,
+          Container(
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: _C.gridEdge)),
             ),
-            itemCount: lead + days.length,
-            itemBuilder: (context, i) {
-              if (i < lead) return const SizedBox.shrink();
-              final day = days[i - lead];
-              return _cell(cal, day, isToday: day.date == today);
-            },
+            child: Row(
+              children: [
+                for (final n in const ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'])
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Text(n,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontSize: 12.5, color: _C.hdrLabel)),
+                    ),
+                  ),
+              ],
+            ),
           ),
+          Container(
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: _C.gridEdge, width: 1.2),
+                top: BorderSide(color: _C.gridEdge, width: 1.2),
+              ),
+            ),
+            child: GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 7,
+              childAspectRatio: 0.74,
+              children: cells,
+            ),
+          ),
+          _gridLegend(),
         ],
       ),
     );
   }
 
+  /// คำอธิบายสัญลักษณ์ใต้ตาราง
+  ///
+  /// ★ แสดงครบทั้งหกชนิดเสมอ ★
+  /// ไม่ใช่เฉพาะชนิดที่มีในเดือนนั้น ถ้าซ่อนไปมาผู้ใช้จะจำไม่ได้ว่ารูปไหนแปลว่าอะไร
+  ///
+  /// สองคอลัมน์สามแถว — เรียงแถวเดียวจะล้นเป็นสี่บรรทัด
+  Widget _gridLegend() {
+    Widget row(Widget icon, String label) => Row(
+          children: [
+            SizedBox(width: 16, child: Center(child: icon)),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(label,
+                  style: const TextStyle(fontSize: 11.5, color: _C.text2)),
+            ),
+          ],
+        );
+
+    const pairs = 3;
+    final items = <Widget>[
+      row(const MoonPhase(
+          lunar: Lunar(waxing: true, day: 8, month: 1), size: 14), 'วันพระ'),
+      row(const DharmaWheel(size: 13), 'วันสำคัญทางพุทธ'),
+      row(const Icon(Icons.flag, size: 13, color: _C.jadeLit), 'วันหยุดราชการ'),
+      row(const ChineseLantern(size: 13), 'วันไหว้จีน'),
+      row(const Icon(Icons.star, size: 13, color: _C.frost), 'วันคริสต์มาส'),
+      row(const Icon(Icons.push_pin, size: 13, color: _C.ember2), 'โน้ตของฉัน'),
+    ];
+
+    return Container(
+      margin: const EdgeInsets.only(top: 9),
+      padding: const EdgeInsets.fromLTRB(4, 10, 4, 2),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: _C.gridEdge)),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < pairs; i++)
+            Padding(
+              padding: EdgeInsets.only(bottom: i == pairs - 1 ? 0 : 7),
+              child: Row(
+                children: [
+                  Expanded(child: items[i * 2]),
+                  const SizedBox(width: 10),
+                  Expanded(child: items[i * 2 + 1]),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// หนึ่งช่องวันในตาราง
+  ///
+  /// ═══ ลำดับในช่อง ═══
+  ///
+  ///   [ไอคอนชนิดวัน]   ← ไม่เกินสองรูป · หมุดโน้ตอยู่มุมขวาบนแยกต่างหาก
+  ///        7
+  ///     แรม ๑๓
+  ///
+  /// ★ ตัวหนังสือห้ามชนขอบ ★
+  /// ของเดิมไม่มีระยะขอบเลย "ขึ้น ๑๕" เบียดจนติดเส้น
+  /// ใส่ระยะขอบ ๓ px และลดขนาดลงหนึ่งขั้น พร้อมสั่งไม่ให้ตัดบรรทัด
   Widget _cell(CalendarDoc cal, CalendarDay day, {required bool isToday}) {
     final selected = _picked == day.date;
     final n = day.parsed?.day ?? 0;
     final pins = widget.notes.countOn(day.date);
-
-    // ── จุดบอกชนิดวัน ──
-    //
-    // ★ ดูจาก major กับ uposatha ห้ามเทียบชื่อไทย ★
-    final dots = <Color>[];
-    if (day.major) {
-      dots.add(day.uposatha ? const Color(0xFFFFF0C4) : const Color(0xFF8FBBA0));
-    } else if (day.uposatha) {
-      dots.add(const Color(0xFFEFC878));
-    }
-    for (final e in day.events) {
-      if (e.group == 'buddha') continue;
-      final c = groupColor(e.group);
-      if (!dots.contains(c)) dots.add(c);
-      if (dots.length >= 3) break;
-    }
+    final icons = dayIcons(day);
 
     return GestureDetector(
       onTap: () {
@@ -1035,77 +1266,99 @@ class _CalendarScreenState extends State<CalendarScreen> {
       },
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
           color: selected ? T.goldLit : Colors.transparent,
-          border: isToday && !selected
-              ? Border.all(color: T.goldLit, width: 1.5)
-              : null,
+          border: const Border(
+            right: BorderSide(color: _C.gridLine),
+            bottom: BorderSide(color: _C.gridLine),
+          ),
         ),
         child: Stack(
           children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('$n',
-                    style: TextStyle(
-                        fontSize: 16.5,
-                        color:
-                            selected ? const Color(0xFF241A08) : _C.text)),
-                Text(
-                  day.lunar.short,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    height: 1.25,
-                    color: selected
-                        ? const Color(0xCC241A08)
-                        : _C.text2,
+            // ขอบ "วันนี้" วาดซ้อนด้านใน ไม่ไปแทนที่เส้นตาราง
+            if (isToday && !selected)
+              Positioned.fill(
+                child: Container(
+                  margin: const EdgeInsets.all(1.5),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(5),
+                    border: Border.all(color: T.goldLit, width: 1.5),
                   ),
-                ),
-                const SizedBox(height: 8),
-              ],
-            ),
-            if (dots.isNotEmpty)
-              Positioned(
-                bottom: 4,
-                left: 0,
-                right: 0,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (final c in dots)
-                      Container(
-                        width: 6,
-                        height: 6,
-                        margin: const EdgeInsets.symmetric(horizontal: 1.2),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: selected ? const Color(0xFF241A08) : c,
-                        ),
-                      ),
-                  ],
                 ),
               ),
-            // หมุดโน้ตอยู่มุมขวาบน ไม่ปนกับจุดชนิดวันข้างล่าง
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    height: 14,
+                    child: icons.isEmpty
+                        ? null
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              for (var i = 0; i < icons.length; i++) ...[
+                                if (i > 0) const SizedBox(width: 3),
+                                icons[i],
+                              ],
+                            ],
+                          ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text('$n',
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        height: 1.1,
+                        color: selected ? const Color(0xFF241A08) : _C.text,
+                      )),
+                  Text(
+                    day.lunar.short,
+                    maxLines: 1,
+                    overflow: TextOverflow.clip,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      height: 1.15,
+                      color: selected
+                          ? const Color(0xCC241A08)
+                          : _C.text2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // หมุดโน้ต — มุมขวาบน ไม่แย่งที่กับไอคอนชนิดวัน
             if (pins > 0)
               Positioned(
-                top: 3,
-                right: 3,
-                child: Container(
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                top: 2,
+                right: 2,
+                child: Icon(Icons.push_pin,
+                    size: 11,
                     color: selected
                         ? const Color(0xFF241A08)
-                        : const Color(0xFFDC8560),
-                  ),
-                ),
+                        : _C.ember2),
               ),
           ],
         ),
       ),
     );
   }
+}
+
+/// ช่องว่างหัวท้ายเดือน — ต้องมีเส้นเหมือนช่องจริง ไม่งั้นตารางแหว่ง
+class _EmptyCell extends StatelessWidget {
+  const _EmptyCell();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        decoration: const BoxDecoration(
+          border: Border(
+            right: BorderSide(color: _C.gridLine),
+            bottom: BorderSide(color: _C.gridLine),
+          ),
+        ),
+      );
 }
 
 // ══════════════════════════════════════════════════════════
