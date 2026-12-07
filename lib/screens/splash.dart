@@ -5,8 +5,21 @@
 //  หน้าเปิดแอป = ภาพเต็มจอ + ของสี่อย่างวางชิดล่าง
 //    ตราสัญลักษณ์ · ข้อความต้อนรับ · หลอดโหลด · ปุ่มเข้าก่อน
 //
-//  ไม่มีรายชื่อไฟล์ ไม่มีเปอร์เซ็นต์ ไม่มีสถิติ
-//  ผู้ใช้มาสวดมนต์ ไม่ได้มาดูรายงาน
+//  ═══ เพิ่มตัวเลขเมื่อ ๗ ธ.ค. ๒๕๖๙ ═══
+//
+//  ★ หลักเดิมยังถูก — ผู้ใช้มาสวดมนต์ ไม่ได้มาดูรายงาน ★
+//
+//  ที่เพิ่มตัวเลขไม่ใช่เพราะหลักนั้นผิด แต่เพราะหลอดสูงสามพิกเซล
+//  บนภาพพื้นหลังที่มีลวดลาย มองไม่ออกว่ามันขยับ
+//  ผู้ใช้จึงแยกไม่ออกว่าแอปกำลังทำงานหรือค้างไปแล้ว แล้วปิดทิ้งกลางคัน
+//
+//  ★ "เหลืออีกกี่บท" ไม่ใช่รายงาน มันคือคำตอบว่าต้องรออีกนานไหม ★
+//  ส่วนรายชื่อไฟล์ยังไม่ใส่ อันนั้นเป็นรายงานจริง ๆ และไม่มีใครอยากอ่าน
+//
+//  ★ อย่าสับสนกับอีกเรื่อง ★
+//  อาการ "เปิดแอปมาแล้วไม่มีเนื้อหาเลย" ไม่ได้เกิดจากหน้านี้
+//  มันเกิดจากสวิตช์ "โหลดเฉพาะตอนต่อ WiFi" ที่เคยตั้งต้นเป็นเปิด
+//  แก้ที่ Prefs.wifiOnly แล้ว คนละเรื่องกับตัวเลขบนหลอดนี้
 //
 //  ★ หน้านี้ปิดเอฟเฟกต์พื้นหลังทั้งหมด (ไม่มี AmbientBackground)
 //    เอฟเฟกต์ยังทำงานตามปกติทุกหน้าหลังจากนี้ ★
@@ -25,6 +38,7 @@ import 'package:flutter/material.dart';
 import '../prefs.dart';
 import '../sync.dart';
 import '../theme.dart';
+import 'pages.dart' show fmtSize;
 
 /// พาธเดียวที่โค้ดรู้จัก — เปลี่ยนไฟล์ที่พาธนี้ได้เลย
 const String _kSplashImage = 'assets/splash/splash_bg.png';
@@ -170,7 +184,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         ),
                       ),
                       const SizedBox(height: 26),
-                      _bar(p),
+                      _progress(e, p),
                       const SizedBox(height: 26),
                       SizedBox(
                         height: 34,
@@ -200,26 +214,91 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 
-  Widget _bar(double value) {
-    return Container(
-      width: 180,
-      height: 3,
-      decoration: BoxDecoration(
-        color: T.gold.withValues(alpha: 0.22),
-        borderRadius: BorderRadius.circular(2),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(2),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: FractionallySizedBox(
-            widthFactor: value.clamp(0.02, 1.0),
-            child: const DecoratedBox(
-              decoration: BoxDecoration(gradient: T.giltGradient),
+  /// หลอดโหลดพร้อมตัวเลข
+  ///
+  /// ★ หลอดสูง ๗ ไม่ใช่ ๓ และกว้างเต็มขอบ ไม่ใช่ ๑๘๐ ★
+  /// ของเดิมสูงสามพิกเซลบนภาพที่มีลวดลาย มองไม่ออกว่าขยับ
+  ///
+  /// ★ ตัวเลขหายไปเองเมื่อโหลดเสร็จ ★
+  /// bootItemsTotal เป็นศูนย์แปลว่าไม่มีอะไรต้องโหลด
+  /// เช่นเปิดแอปรอบที่สองซึ่งของครบอยู่แล้ว ตอนนั้นไม่ต้องรายงานอะไร
+  Widget _progress(SyncEngine e, double value) {
+    final total = e.bootItemsTotal;
+    final showNumbers = total > 0 && !_finished;
+    final pct = (value.clamp(0.0, 1.0) * 100).round();
+
+    return Column(
+      children: [
+        if (showNumbers) ...[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Text(
+                  'กำลังโหลด ${_thai(e.bootItemsDone + 1 > total ? total : e.bootItemsDone + 1)}'
+                  ' จาก ${_thai(total)} บท',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: T.ivory.withValues(alpha: 0.95),
+                    shadows: const [
+                      Shadow(color: Color(0xCC000000), blurRadius: 10),
+                    ],
+                  ),
+                ),
+              ),
+              Text(
+                '${_thai(pct)}%',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: T.ash.withValues(alpha: 0.95),
+                  shadows: const [
+                    Shadow(color: Color(0xCC000000), blurRadius: 10),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+        ],
+        Container(
+          height: 7,
+          decoration: BoxDecoration(
+            color: T.gold.withValues(alpha: 0.25),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: T.gold.withValues(alpha: 0.35)),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: value.clamp(0.02, 1.0),
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(gradient: T.giltGradient),
+                ),
+              ),
             ),
           ),
         ),
-      ),
+        if (showNumbers) ...[
+          const SizedBox(height: 7),
+          Text(
+            '${fmtSize(e.bootBytesDone)} จาก ${fmtSize(e.bootBytesTotal)}',
+            style: TextStyle(
+              fontSize: 11.5,
+              color: T.ash.withValues(alpha: 0.9),
+              shadows: const [
+                Shadow(color: Color(0xCC000000), blurRadius: 10),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
+  }
+
+  static String _thai(int n) {
+    const d = ['๐', '๑', '๒', '๓', '๔', '๕', '๖', '๗', '๘', '๙'];
+    return n.toString().split('').map((c) => d[int.parse(c)]).join();
   }
 }

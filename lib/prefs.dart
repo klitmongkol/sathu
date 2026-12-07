@@ -68,6 +68,15 @@ class Prefs extends ChangeNotifier {
   static const _kNotifyChristian = 'notify_christian';
   static const _kNotifyMin = 'notify_minute';
   static const _kWifi = 'wifi_only';
+
+  /// ธงบอกว่าเคยบังคับปิดสวิตช์ WiFi ให้แล้วหรือยัง
+  ///
+  /// ★ ต้องมี ไม่งั้นแก้ค่าตั้งต้นเฉย ๆ ไม่ช่วยใครเลย ★
+  ///
+  /// ผู้ใช้ที่ติดตั้งไปแล้วมีค่า true เขียนค้างอยู่ในเครื่อง
+  /// เพราะ _save() เขียนทุกคีย์พร้อมกันทุกครั้งที่แตะการตั้งค่าอะไรก็ตาม
+  /// การเปลี่ยนค่าตั้งต้นจึงมีผลกับคนลงใหม่เท่านั้น
+  static const _kWifiMigrated = 'wifi_default_v2';
   static const _kTouched = 'bg_touched';
   static const _kMantraTab = 'mantra_tab';
 
@@ -78,7 +87,15 @@ class Prefs extends ChangeNotifier {
   bool fxOff = false;
   bool dimOnContent = true;
   bool autoSeason = true;
-  bool wifiOnly = true;
+  /// ★ ตั้งต้นปิด — โหลดได้ทั้งเน็ตมือถือและ WiFi ★
+  ///
+  /// เดิมตั้งต้นเปิด ด้วยเจตนาว่าไม่อยากแอบใช้เน็ตมือถือของผู้ใช้
+  /// แต่ของจริงคือผู้ใช้ที่ไม่มี WiFi เปิดแอปมาแล้วไม่มีเนื้อหาอะไรเลย
+  /// และไม่รู้ว่าต้องไปปิดสวิตช์ในหน้าตั้งค่าก่อน
+  ///
+  /// แอปที่ว่างเปล่าแย่กว่าแอปที่ใช้เน็ตไปสองสามสิบเมกะไบต์
+  /// คนที่ไม่อยากให้ใช้เน็ตมือถือยังไปเปิดสวิตช์เองได้
+  bool wifiOnly = false;
 
   /// ── แจ้งเตือนวันพระ ──
   ///
@@ -141,7 +158,21 @@ class Prefs extends ChangeNotifier {
     fxOff = sp.getBool(_kFxOff) ?? false;
     dimOnContent = sp.getBool(_kDim) ?? true;
     autoSeason = sp.getBool(_kAuto) ?? true;
-    wifiOnly = sp.getBool(_kWifi) ?? true;
+    // ── บังคับปิดสวิตช์ WiFi หนึ่งครั้ง ──
+    //
+    // ★ ทำครั้งเดียวตลอดอายุการติดตั้ง ★
+    // หลังจากนี้ถ้าผู้ใช้ไปเปิดเอง ค่าที่เขาเลือกจะอยู่ถาวร
+    //
+    // ★ ใช่ นี่คือการทับค่าที่ผู้ใช้บางคนอาจตั้งใจเปิดไว้ ★
+    // ยอมแลก เพราะคนที่ติดอยู่กับแอปว่างเปล่ามีมากกว่า
+    // และผลเสียคืออินเทอร์เน็ตสองสามสิบเมกะไบต์ ไม่ใช่ข้อมูลสูญหาย
+    if (sp.getBool(_kWifiMigrated) ?? false) {
+      wifiOnly = sp.getBool(_kWifi) ?? false;
+    } else {
+      wifiOnly = false;
+      await sp.setBool(_kWifi, false);
+      await sp.setBool(_kWifiMigrated, true);
+    }
     bgTouched = sp.getBool(_kTouched) ?? false;
     mantraTab = sp.getInt(_kMantraTab) ?? 0;
 

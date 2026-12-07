@@ -92,7 +92,8 @@ class SyncEngine extends ChangeNotifier {
   /// main.dart ตั้งค่านี้ให้หลังโหลด Prefs เสร็จ
   /// แยกเป็นตัวแปรแทนที่จะถือ Prefs ทั้งก้อน
   /// เพราะ engine ควรรู้จักแค่สิ่งที่ตัวเองต้องใช้
-  bool wifiOnly = true;
+  /// ★ ตั้งต้นปิด ★ ดูเหตุผลเต็มที่ Prefs.wifiOnly
+  bool wifiOnly = false;
 
   CatalogItem? lastPlayed;
 
@@ -138,6 +139,19 @@ class SyncEngine extends ChangeNotifier {
   /// ความคืบหน้าตอนเปิดแอป 0..1 — ใช้กับหลอดในหน้า splash
   double bootProgress = 0;
   String bootMessage = 'กำลังเตรียมเนื้อหา';
+
+  /// ── ตัวนับสำหรับหน้าเปิดแอป ──
+  ///
+  /// ★ นับเป็นจำนวนบท ไม่ใช่ไบต์ ★
+  /// bootProgress เป็นสัดส่วนไบต์ซึ่งกระโดดไม่สม่ำเสมอ
+  /// บทเสียงยาวก้อนเดียวดันหลอดไปครึ่งจอ แล้วค้างนาน
+  /// คนดูต้องการรู้ว่าเหลืออีกกี่บท ไม่ใช่เหลืออีกกี่ไบต์
+  int bootItemsDone = 0;
+  int bootItemsTotal = 0;
+
+  /// ไบต์ที่โหลดไปแล้วและทั้งหมดของชั้น core
+  int bootBytesDone = 0;
+  int bootBytesTotal = 0;
 
   /// สวิตช์ฟีเจอร์ — ต้องเช็คก่อนเปิดใช้ฟีเจอร์ใหม่ทุกตัว
   late final FeatureStore featureStore;
@@ -349,6 +363,10 @@ class SyncEngine extends ChangeNotifier {
     if (core.isEmpty) {
       _bootingCore = false;
       bootProgress = 1;
+      bootItemsDone = 0;
+      bootItemsTotal = 0;
+      bootBytesDone = 0;
+      bootBytesTotal = 0;
       bootMessage = 'พร้อมแล้ว';
       notifyListeners();
       unawaited(autoFill());
@@ -358,10 +376,18 @@ class SyncEngine extends ChangeNotifier {
     final total = core.fold<int>(0, (n, i) => n + i.totalBytes);
     var done = 0;
 
+    bootItemsDone = 0;
+    bootItemsTotal = core.length;
+    bootBytesDone = 0;
+    bootBytesTotal = total;
+    notifyListeners();
+
     for (final item in core) {
       bootMessage = 'กำลังเตรียมเนื้อหา';
       await _download(item);
       done += item.totalBytes;
+      bootItemsDone++;
+      bootBytesDone = done;
       bootProgress = total == 0 ? 1 : (done / total).clamp(0.0, 1.0);
       notifyListeners();
     }
