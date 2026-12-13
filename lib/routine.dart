@@ -120,12 +120,19 @@ class CuePage extends RoutinePage {
   /// แต่ยังกันไว้อีกชั้น เพราะไฟล์ในเครื่องอาจเป็นรุ่นเก่ากว่ากฎนั้น
   String get label => title.trim().isNotEmpty
       ? title
-      : (_meta[cue]?.$2 ?? 'จังหวะพิธี');
+      : (_meta[cue] ?? 'จังหวะพิธี');
 
-  /// ไอคอนของจังหวะนี้
+  /// ไฟล์ภาพของจังหวะนี้ — null คือชนิดที่แอปรุ่นนี้ไม่รู้จัก
   ///
-  /// ไม่รู้จัก = ใช้ไอคอนกลาง ๆ ไม่ใช่ปล่อยว่างหรือขึ้น error
-  IconData get icon => _meta[cue]?.$1 ?? Icons.spa_outlined;
+  /// ชื่อไฟล์ใช้รหัสจังหวะตรง ๆ จึงไม่ต้องเก็บชื่อไฟล์ซ้ำในตาราง
+  /// เช็คจากตารางก่อนเสมอ ไม่ประกอบพาธจากค่าที่เซิร์ฟส่งมาลอย ๆ
+  /// เพราะชนิดใหม่ที่ยังไม่มีไฟล์จะกลายเป็นพาธที่หาไม่เจอ
+  String? get asset => _meta.containsKey(cue) ? 'assets/cue/$cue.svg' : null;
+
+  /// ไอคอนสำรองเมื่อเจอชนิดที่ไม่รู้จัก
+  ///
+  /// ★ ห้ามปล่อยว่างและห้ามขึ้น error ★ ตามกฎหัวไฟล์
+  static const IconData fallbackIcon = Icons.spa_outlined;
 
   /// เวลาที่จะรอก่อนม้วนหน้าเอง
   ///
@@ -164,19 +171,22 @@ class CuePage extends RoutinePage {
   /// ใช้ตอนทดสอบเท่านั้น ไม่มีผลกับการแสดงผล
   bool get isKnown => _meta.containsKey(cue);
 
-  /// ตารางไอคอนกับข้อความสำรอง
+  /// ชนิดจังหวะที่แอปรุ่นนี้รู้จัก กับข้อความสำรองของแต่ละชนิด
   ///
   /// เรียงตามลำดับที่ใช้จริงในพิธี ไม่ใช่ตามตัวอักษร
-  static const Map<String, (IconData, String)> _meta = {
-    'light': (Icons.local_fire_department_outlined, 'จุดธูปเทียน'),
-    'anjali': (Icons.volunteer_activism_outlined, 'ประนมมือ'),
-    'bow': (Icons.self_improvement_outlined, 'กราบ'),
-    'stand': (Icons.accessibility_new_outlined, 'ยืนขึ้น'),
-    'sit': (Icons.airline_seat_recline_normal_outlined, 'นั่งลง'),
-    'walk': (Icons.directions_walk_outlined, 'เดินเวียนเทียน'),
-    'pour_water': (Icons.water_drop_outlined, 'กรวดน้ำ'),
-    'silence': (Icons.nightlight_outlined, 'นิ่งภาวนา'),
-    'pause': (Icons.more_horiz, 'เว้นจังหวะ'),
+  ///
+  /// ★ คีย์ในตารางนี้ต้องมีไฟล์ assets/cue/<คีย์>.svg ครบทุกตัว ★
+  /// เพิ่มคีย์โดยไม่ใส่ไฟล์ = หน้านั้นจะขึ้นช่องว่าง
+  static const Map<String, String> _meta = {
+    'light': 'จุดธูปเทียน',
+    'anjali': 'ประนมมือ',
+    'bow': 'กราบ',
+    'stand': 'ยืนขึ้น',
+    'sit': 'นั่งลง',
+    'walk': 'เดินเวียนเทียน',
+    'pour_water': 'กรวดน้ำ',
+    'silence': 'นิ่งภาวนา',
+    'pause': 'เว้นจังหวะ',
   };
 }
 

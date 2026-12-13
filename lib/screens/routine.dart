@@ -20,6 +20,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../karaoke.dart';
 import '../models.dart';
@@ -763,8 +764,28 @@ class _RoutineScreenState extends State<RoutineScreen>
     );
   }
 
-  Widget _cueIcon(CuePage p, double d) =>
-      Icon(p.icon, size: d * 0.34, color: const Color(0xFFE8C173));
+  /// สัญลักษณ์ประจำจังหวะ ใช้เมื่อไม่มีภาพจากเซิร์ฟ
+  ///
+  /// เป็นไฟล์ SVG ในแอป ไม่ใช่ไอคอนจากฟอนต์ Material
+  /// เพราะ Material ไม่มีท่าทางในพิธี — ไม่มีธูป ไม่มีประนมมือ ไม่มีกราบ
+  /// ของเดิมเคยใช้ไอคอนใกล้เคียงแล้วความหมายเพี้ยนทุกตัว
+  ///
+  /// srcIn ย้อมทับทั้งรูป จึงใช้ได้ทั้งไฟล์ที่วาดด้วยเส้นและที่เป็นรูปทึบ
+  Widget _cueIcon(CuePage p, double d) {
+    final a = p.asset;
+    if (a == null) {
+      return Icon(CuePage.fallbackIcon,
+          size: d * 0.34, color: const Color(0xFFE8C173));
+    }
+
+    return SvgPicture.asset(
+      a,
+      width: d * 0.34,
+      height: d * 0.34,
+      colorFilter:
+          const ColorFilter.mode(Color(0xFFE8C173), BlendMode.srcIn),
+    );
+  }
 
   /// ข้อความบอกว่าเหลือเวลาเท่าไร
   ///

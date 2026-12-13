@@ -16,6 +16,7 @@ import '../notify.dart';
 import '../prefs.dart';
 import '../sync.dart';
 import '../theme.dart';
+import 'credits.dart';
 import 'pages.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -63,6 +64,21 @@ class SettingsScreen extends StatelessWidget {
             _info('เวอร์ชันข้อมูล',
                 '${engine.catalog?.catalogRevision ?? engine.store.lastRevision}'),
             _info('เซิร์ฟเวอร์', Uri.parse(Config.baseUrl).host),
+
+            // ── ที่มาของสัญลักษณ์ ──
+            //
+            // ★ ลบแถวนี้ไม่ได้ ★
+            //
+            // สัญลักษณ์สองตัวในหมวดกิจกรรมทางศาสนาใช้สัญญาอนุญาตแบบ CC BY
+            // ซึ่งบังคับให้ระบุชื่อผู้สร้าง ถ้าไม่มีทางเข้าหน้านั้น
+            // ก็เท่ากับไม่ได้ให้เครดิต = ใช้งานผิดเงื่อนไข
+            _nav(
+              'ที่มาของสัญลักษณ์',
+              'สี่แหล่ง',
+              () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const CreditsScreen(),
+              )),
+            ),
 
             // ── รหัสเครื่อง ──
             //
